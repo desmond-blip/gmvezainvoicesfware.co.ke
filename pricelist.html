@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Out Patient Attendance Card - Diagnostics Prices</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f2f2f2;
+    padding:20px;
+}
+
+.card-container{
+    width:900px;
+    margin:auto;
+    background:#fff;
+    padding:25px;
+    border:2px solid #000;
+}
+
+.center{text-align:center;}
+.blue{color:#008ccf;font-weight:bold;}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+table, th, td{
+    border:1px solid #000;
+}
+
+th, td{
+    padding:8px;
+    font-size:14px;
+}
+
+button{
+    margin-top:20px;
+    padding:10px 25px;
+    background:#0b63ce;
+    color:#fff;
+    border:none;
+    border-radius:5px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{background:#084a9c;}
+</style>
+</head>
+<body>
+
+<div class="card-container" id="card">
+
+    <!-- Title / Header -->
+    <div class="center blue" style="font-size:22px;">GM VEZA HOSPITAL</div>
+    <div class="center" style="font-size:14px;">TEL: 0715513893</div>
+    <div class="center blue" style="font-size:18px; margin-top:10px;">DIAGNOSTICS PRICE LIST</div>
+
+    <!-- Diagnostics & Prices Table -->
+    <table>
+        <tr style="background:#008ccf; color:#fff; font-weight:bold;">
+            <th>Diagnostic Test</th>
+            <th>Price (Ksh)</th>
+        </tr>
+        <tr><td>RNS</td><td>200</td></tr>
+        <tr><td>PITC</td><td>200</td></tr>
+        <tr><td>HB</td><td>500</td></tr>
+        <tr><td>RF</td><td>500</td></tr>
+        <tr><td>BAT</td><td>500</td></tr>
+        <tr><td>Blood Group</td><td>500</td></tr>
+        <tr><td>H Pylori</td><td>700</td></tr>
+        <tr><td>BS for MPS</td><td>200</td></tr>
+        <tr><td>U/A</td><td>200</td></tr>
+        <tr><td>PDT</td><td>200</td></tr>
+        <tr><td>VDRL</td><td>500</td></tr>
+        <tr><td>SAT</td><td>500</td></tr>
+        <tr><td>O/C</td><td>300</td></tr>
+        <tr><td>FHG</td><td>700</td></tr>
+    </table>
+
+</div>
+
+<button onclick="downloadPDF()">Download PDF</button>
+
+<script>
+async function downloadPDF(){
+    const { jsPDF } = window.jspdf;
+    const element = document.getElementById("card");
+
+    // Capture card as canvas
+    const canvas = await html2canvas(element, {scale:3});
+    const imgData = canvas.toDataURL("image/png");
+
+    const pdf = new jsPDF("p","mm","a4");
+    const pdfWidth = pdf.internal.pageSize.getWidth();
+    const pdfHeight = pdf.internal.pageSize.getHeight();
+
+    // Scale image to fit A4
+    const imgProps = { width: canvas.width, height: canvas.height };
+    const ratio = Math.min(pdfWidth / imgProps.width, pdfHeight / imgProps.height);
+    const imgWidth = imgProps.width * ratio;
+    const imgHeight = imgProps.height * ratio;
+
+    // Add Veza watermark
+    const watermark = new Image();
+    watermark.src = "veza.png"; // Put veza.png in same folder
+    watermark.onload = () => {
+        const wmWidth = 100;
+        const wmHeight = 100;
+        pdf.setGState(new pdf.GState({opacity:0.1}));
+        pdf.addImage(watermark, "PNG", (pdfWidth-wmWidth)/2, (pdfHeight-wmHeight)/2, wmWidth, wmHeight);
+        pdf.setGState(new pdf.GState({opacity:1}));
+
+        // Add main card content
+        pdf.addImage(imgData,"PNG",0,0,imgWidth,imgHeight);
+        pdf.save("Diagnostics_Prices_Card.pdf");
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM Veza Hospital Letterhead PDF</title>
+
+<!-- jsPDF & html2canvas -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+@page { size: A4; margin: 20mm; }
+
+body{
+    margin:0;
+    padding:20px;
+    background:#f4f4f4;
+    font-family: Arial, sans-serif;
+}
+
+.page{
+    width:210mm;
+    min-height:297mm;
+    margin:auto;
+    background:#fff;
+    padding:25mm;
+    box-sizing:border-box;
+    position:relative;
+    overflow:hidden;
+}
+
+/* ===== WATERMARK ===== */
+.watermark{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    width:400px;
+    opacity:0.06;
+    z-index:0;
+    pointer-events:none;
+}
+
+/* ===== HEADER ===== */
+.header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:3px solid #2e1a8a;
+    padding-bottom:15px;
+    position:relative;
+    z-index:2;
+}
+
+/* Left & Right Logos */
+.logo{
+    width:140px;
+    height:auto;
+}
+
+/* Center Section */
+.center-content{
+    text-align:center;
+    flex:1;
+}
+
+.hospital-name{
+    font-size:32px;
+    font-weight:bold;
+    color:#2e1a8a;
+    margin:0;
+    letter-spacing:1px;
+}
+
+.tagline{
+    color:#d60000;
+    font-style:italic;
+    font-size:18px;
+    margin:5px 0;
+}
+
+.contact{
+    font-size:15px;
+    margin-top:5px;
+}
+
+/* Reference Section */
+.ref-section{
+    margin-top:40px;
+    font-size:16px;
+    line-height:2.5;
+    position:relative;
+    z-index:2;
+}
+
+.line{
+    display:inline-block;
+    border-bottom:1px solid #000;
+    width:250px;
+}
+
+/* Body */
+.body-space{
+    margin-top:30px;
+    min-height:130mm;
+    font-size:15px;
+    line-height:1.8;
+    outline:none;
+    position:relative;
+    z-index:2;
+}
+
+/* ===== SIGNATURES ===== */
+.signature-section{
+    display:flex;
+    justify-content:space-between;
+    margin-top:70px;
+    position:relative;
+    z-index:2;
+}
+
+.signature{
+    width:45%;
+    text-align:center;
+    font-size:16px;
+}
+
+.signature-line{
+    border-bottom:1px solid #000;
+    width:100%;
+    margin-bottom:8px;
+}
+
+/* Footer */
+.footer{
+    position:absolute;
+    bottom:20mm;
+    left:25mm;
+    right:25mm;
+    border-top:2px solid #2e1a8a;
+    padding-top:5px;
+    text-align:center;
+    font-size:14px;
+    color:#555;
+    z-index:2;
+}
+
+/* Button */
+button{
+    margin-top:15px;
+    padding:10px 25px;
+    background:#0b63ce;
+    color:#fff;
+    border:none;
+    border-radius:5px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#084a9c;
+}
+</style>
+</head>
+
+<body>
+
+<div class="page" id="letterhead">
+
+    <!-- WATERMARK -->
+    <img src="veza.png" class="watermark">
+
+    <div class="header">
+
+        <!-- LEFT LOGO -->
+        <img src="veza.png" class="logo">
+
+        <!-- CENTER CONTENT -->
+        <div class="center-content">
+            <div class="hospital-name">GM VEZA HOSPITAL</div>
+            <div class="tagline">Your Health, Our Mission</div>
+            <div class="contact">
+                Ministry of Health<br>
+                P.O. Box 612 – 40200<br>
+                Tel: 0715 513 893
+            </div>
+        </div>
+
+        <!-- RIGHT LOGO -->
+        <img src="veza.png" class="logo">
+
+    </div>
+
+    <div class="ref-section">
+        Date: <span class="line"></span><br>
+        Our Ref: <span class="line"></span><br>
+        Your Ref: <span class="line"></span>
+    </div>
+
+    <div class="body-space" contenteditable="true">
+        <!-- Type your letter content here -->
+    </div>
+
+    <div class="signature-section">
+        <div class="signature">
+            <div class="signature-line"></div>
+          Authorized  Signature 
+        </div>
+
+        <div class="signature">
+            <div class="signature-line"></div>
+            Authorized Signature 
+        </div>
+    </div>
+
+    <div class="footer">
+        GM VEZA HOSPITAL | P.O. Box 612 – 40200 | Tel: 0715 513 893
+    </div>
+
+</div>
+
+<button onclick="downloadPDF()">Download PDF</button>
+
+<script>
+async function downloadPDF(){
+    const { jsPDF } = window.jspdf;
+    const letter = document.getElementById("letterhead");
+
+    const canvas = await html2canvas(letter,{ scale:2, useCORS:true });
+    const imgData = canvas.toDataURL("image/png");
+
+    const pdf = new jsPDF("p","mm","a4");
+    const pdfWidth = pdf.internal.pageSize.getWidth();
+    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+    pdf.addImage(imgData,"PNG",0,0,pdfWidth,pdfHeight);
+    pdf.save("GM_VEZA_Letterhead.pdf");
+}
+</script>
+
+</body>
+</html>
